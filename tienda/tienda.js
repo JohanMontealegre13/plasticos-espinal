@@ -2037,7 +2037,10 @@
       /* Lo que ya no está o se agotó sale de la canasta guardada */
       Object.keys(canasta).forEach(function (id) { if (!por[id] || !por[id].disponible || !(canasta[id] > 0)) delete canasta[id]; });
       guardar();
-      BARRIOS.forEach(function (b) { var o = el('option'); o.value = b; $('barrios').appendChild(o); });
+      /* Los barrios los da el CRM (los mismos con que costea cada domicilio); si no vienen, los de siempre */
+      (Array.isArray(crm.barrios) && crm.barrios.length ? crm.barrios : BARRIOS).forEach(function (b) {
+        var o = el('option'); o.value = String(b); $('barrios').appendChild(o);
+      });
       /* Lo que es un extra va con intentar: si falla, los productos se ven igual (nunca «No pudimos cargar») */
       $('ubicarCaja').hidden = !intentar(ubicacionDisponible);
       guardados = intentar(abrirGuardados) || null;
