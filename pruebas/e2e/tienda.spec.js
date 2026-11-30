@@ -2,7 +2,7 @@
    Las pruebas de cada función nueva viven en su propio archivo. */
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { abrirTienda, vigilar, llenarDatos, abrirCanasta, CUENTA } from './ayudas.js';
+import { abrirTienda, vigilar, llenarDatos, abrirCanasta, CUENTA, CATALOGO_CRM } from './ayudas.js';
 
 test('pinta los productos del CRM y el agotado no se puede agregar', async ({ page }) => {
   const v = vigilar(page);
@@ -261,4 +261,12 @@ test.describe('cupón del primer domicilio', () => {
     await expect(page.locator('#pago')).toBeVisible();
     expect(enviados[0]).not.toHaveProperty('cupon');
   });
+});
+
+test('los barrios para escoger son los que manda el CRM, y sin ellos los de siempre', async ({ page }) => {
+  await abrirTienda(page, { catalogo: { ...CATALOGO_CRM, barrios: ['Centro', 'Fátima'] } });
+  await expect(page.locator('#barrios option')).toHaveCount(2);
+  expect(await page.locator('#barrios option').first().getAttribute('value')).toBe('Centro');
+  await abrirTienda(page);
+  expect(await page.locator('#barrios option').count()).toBeGreaterThan(10);
 });
